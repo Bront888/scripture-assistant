@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scripture Overlay</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  Add this page to OBS as a Browser Source (1920 x 1080).
+  Options go in the URL:  overlay.html?host=localhost&port=4455&pw=YOURPASSWORD
+  Add &debug=1 to see the connection status in the corner.
+-->
+<style>
+  :root { --bg: .8; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+  body { font-family: Georgia, 'Times New Roman', serif; }
+
+  #box {
+    position: absolute; display: flex; flex-direction: column;
+    opacity: 0; transform: translateY(2vh);
+    transition: opacity .28s ease, transform .28s ease;
+    color: #fff; background: rgba(8, 10, 18, var(--bg));
+    overflow: hidden;
+  }
+  #box.on { opacity: 1; transform: none; }
+  #text { flex: 1 1 auto; min-height: 0; overflow: hidden; line-height: 1.28; }
+  #text sup { font-size: .55em; opacity: .75; margin-right: .25em; vertical-align: super; font-family: Arial, sans-serif; }
+  #ref { flex: 0 0 auto; font-family: Arial, Helvetica, sans-serif; font-weight: 700; letter-spacing: .04em; }
+  #ref small { font-weight: 400; opacity: .7; margin-left: .6em; font-size: .72em; }
+
+  /* ---------- layouts ---------- */
+  .lower #box { left: 4vw; right: 4vw; bottom: 5vh; max-height: 36vh; padding: 2.2vh 2.6vw 2.4vh; border-radius: 1.2vh; border-left: .9vh solid #e6b450; }
+  .lower #ref { font-size: 3vh; color: #e6b450; margin-bottom: 1vh; }
+  .lower #text { font-size: 4.4vh; }
+
+  .full #box { left: 8vw; right: 8vw; top: 50%; max-height: 80vh; padding: 5vh 5vw; border-radius: 2vh; text-align: center; transform: translateY(calc(-50% + 2vh)); }
+  .full #box.on { transform: translateY(-50%); }
+  .full #ref { order: 2; font-size: 4vh; color: #e6b450; margin-top: 3vh; }
+  .full #text { font-size: 7vh; display: flex; align-items: center; justify-content: center; }
+  .full #text > div { display: block; }
+
+  .minimal #box { left: 6vw; right: 6vw; bottom: 6vh; max-height: 34vh; background: none; text-shadow: 0 .3vh 1.2vh #000, 0 0 .6vh #000; text-align: center; }
+  .minimal #ref { font-size: 3vh; color: #ffd27a; margin-bottom: .8vh; }
+  .minimal #text { font-size: 4.6vh; }
+
+  /* ---------- themes ---------- */
+  .light #box { color: #151822; background: rgba(250, 248, 242, var(--bg)); }
+  .light #ref { color: #8a5a00; }
+  .light.minimal #box { color: #fff; }
+  .gold #box { color: #fff7e0; background: rgba(60, 38, 4, var(--bg)); }
+
+  #debug { position: fixed; left: 8px; bottom: 6px; font: 12px/1.3 Arial, sans-serif; color: #7CFC9A; background: rgba(0,0,0,.6); padding: 3px 7px; border-radius: 4px; display: none; }
+</style>
+</head>
+<body class="lower dark">
+  <div id="box" aria-live="polite">
+    <div id="ref"></div>
+    <div id="text"></div>
+  </div>
+  <div id="debug"></div>
+
+<script src="js/obs.js"></script>
+<script>
+(function () {
+  'use strict';
+  var q = new URLSearchParams(location.search);
+  var box = document.getElementById('box');
+  var refEl = document.getElementById('ref');
+  var textEl = document.getElementById('text');
+  var dbg = document.getElementById('debug');
+  var style = { layout: 'lower', theme: 'dark', scale: 100, bg: 80 };
+  var current = null;
+  var token = 0;
+
+  if (q.get('debug')) dbg.style.display = 'block';
+  function say(s) { dbg.textContent = s; }
+
+  function applyStyle(s) {
+    if (s) { for (var k in s) style[k] = s[k]; }
+    document.body.className = style.layout + ' ' + style.theme;
+    document.documentElement.style.setProperty('--bg', String((style.bg == null ? 80 : style.bg) / 100));
+  }
+
+  // shrink the text until it fits the space it has
+  function fit() {
+    textEl.style.fontSize = '';
+    var base = parseFloat(getComputedStyle(textEl).fontSize);
+    var scale = (style.scale || 100) / 100;
+    var size = base * scale;
+    var min = base * 0.42;
+    textEl.style.fontSize = size + 'px';
+    var guard = 200;
+    while (textEl.scrollHeight > textEl.clientHeight + 1 && size > min && guard-- > 0) {
+      size -= Math.max(1, size * 0.03);
+      textEl.style.fontSize = size + 'px';
+    }
+  }
+
+  function render(p) {
+    refEl.textContent = '';
+    refEl.appendChild(document.createTextNode(p.label));
+    var v = document.createElement('small');
+    v.textContent = p.version || '';
+    refEl.appendChild(v);
+    textEl.textContent = '';
+    var wrap = document.createElement('div');
+    var multi = p.verses.length > 1;
+    p.verses.forEach(function (x, i) {
+      if (multi) { var s = document.createElement('sup'); s.textContent = x.n; wrap.appendChild(s); }
+      wrap.appendChild(document.createTextNode(x.text + (i < p.verses.length - 1 ? ' ' : '')));
+    });
+    textEl.appendChild(wrap);
+    fit();
+  }
+
+  function show(p) {
+    var my = ++token;
+    current = p;
+    applyStyle(p.style);
+    if (box.classList.contains('on')) {
+      box.classList.remove('on');
+      setTimeout(function () { if (my !== token) return; render(p); box.classList.add('on'); }, 200);
+    } else {
+      render(p);
+      requestAnimationFrame(function () { if (my === token) box.classList.add('on'); });
+    }
+    say('showing ' + p.label);
+  }
+
+  function clear() {
+    token++;
+    current = null;
+    box.classList.remove('on');
+    say('cleared');
+  }
+
+  var link = new SALink.Link('overlay', {
+    onMessage: function (m) {
+      if (m.type === 'show' && m.verses && m.verses.length) show(m);
+      else if (m.type === 'clear') clear();
+      else if (m.type === 'style') { applyStyle(m.style); if (current) fit(); }
+    },
+    onStatus: function (s, d) {
+      say('OBS link: ' + s + (d ? ' - ' + d : ''));
+      if (s === 'connected') link.send({ type: 'hello' });   // ask the panel to resend what is live
+    }
+  });
+
+  applyStyle();
+  link.send({ type: 'hello' });  // same-browser test mode
+
+  var port = q.get('port');
+  var host = q.get('host') || 'localhost';
+  if (port !== '0' && q.get('obs') !== '0') {
+    link.connectObs({ host: host, port: parseInt(port || '4455', 10), password: q.get('pw') || '' });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scripture Assistant</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="css/panel.css">
+</head>
+<body>
+<header>
+  <h1>Scripture Assistant <span class="ver">KJV</span></h1>
+  <div class="pills">
+    <span class="pill" id="pillMic"><i></i><b>Mic off</b></span>
+    <span class="pill" id="pillObs"><i></i><b>OBS not connected</b></span>
+  </div>
+</header>
+
+<main>
+  <section class="left">
+    <div class="searchbox">
+      <input id="search" type="text" autocomplete="off" spellcheck="false" autofocus
+             placeholder="Type a verse: jn 3 16, 1 cor 13:4-7, ps 23 ... or words from the verse">
+      <div id="hint" class="hint"></div>
+      <ul id="results" class="results" hidden></ul>
+    </div>
+
+    <div class="card preview">
+      <div class="cardhead"><span>PREVIEW</span><span id="pvNote" class="note"></span></div>
+      <div id="pvLabel" class="label">Nothing yet</div>
+      <div id="pvText" class="vtext muted">Type a reference above, or start the microphone and let it listen.</div>
+      <div class="row">
+        <button id="btnPrev" class="btn">&larr; Prev</button>
+        <button id="btnNext" class="btn">Next &rarr;</button>
+        <button id="btnLive" class="btn go" disabled>GO LIVE <kbd>Enter</kbd></button>
+      </div>
+    </div>
+
+    <div class="card live">
+      <div class="cardhead"><span>ON SCREEN</span><span id="lvBadge" class="badge off">OFF</span></div>
+      <div id="lvLabel" class="label small">&mdash;</div>
+      <div id="lvText" class="vtext small muted">Nothing is showing in OBS.</div>
+      <div class="row"><button id="btnClear" class="btn clear" disabled>CLEAR <kbd>Esc</kbd></button></div>
+    </div>
+  </section>
+
+  <aside class="right">
+    <div class="card">
+      <div class="cardhead"><span>VOICE</span></div>
+      <div class="row">
+        <button id="btnMic" class="btn">Start listening</button>
+        <select id="lang" title="Speech language">
+          <option value="en-US">English (US)</option>
+          <option value="en-GB">English (UK)</option>
+          <option value="en-NG">English (Nigeria)</option>
+          <option value="en-ZA">English (South Africa)</option>
+          <option value="en-GH">English (Ghana)</option>
+          <option value="en-KE">English (Kenya)</option>
+        </select>
+      </div>
+      <label class="check"><input type="checkbox" id="auto" checked> Fill the preview automatically when a verse is heard</label>
+      <div id="heard" class="heard">&nbsp;</div>
+      <div id="transcript" class="transcript">Transcript appears here.</div>
+      <div id="voiceMsg" class="msg" hidden></div>
+      <p class="small-note">The browser engine listens to the Windows <b>default recording device</b>. Set the mixer's line-in as default in Windows Sound settings.</p>
+    </div>
+
+    <div class="card">
+      <div class="cardhead"><span>OBS CONNECTION</span></div>
+      <div class="grid3">
+        <label>Host<input id="obsHost" value="localhost"></label>
+        <label>Port<input id="obsPort" value="4455" inputmode="numeric"></label>
+        <label>Password<input id="obsPw" type="password" placeholder="(if set)"></label>
+      </div>
+      <div class="row">
+        <button id="btnObs" class="btn">Connect</button>
+        <span id="obsMsg" class="msg inline">Not connected</span>
+      </div>
+      <label class="stack">Overlay address for the OBS Browser Source
+        <span class="copyrow"><input id="overlayUrl" readonly><button id="btnCopy" class="btn small">Copy</button></span>
+      </label>
+      <a id="testLink" class="link" target="_blank" rel="noopener">Open overlay in a new tab (test without OBS)</a>
+    </div>
+
+    <div class="card">
+      <div class="cardhead"><span>LOOK</span></div>
+      <div class="grid2">
+        <label>Layout
+          <select id="optLayout">
+            <option value="lower">Lower third</option>
+            <option value="full">Full screen</option>
+            <option value="minimal">Text only</option>
+          </select>
+        </label>
+        <label>Theme
+          <select id="optTheme">
+            <option value="dark">Dark</option>
+            <option value="light">Light</option>
+            <option value="gold">Gold</option>
+          </select>
+        </label>
+        <label>Text size <output id="outScale">100%</output><input id="optScale" type="range" min="70" max="140" step="5" value="100"></label>
+        <label>Background <output id="outBg">80%</output><input id="optBg" type="range" min="0" max="100" step="5" value="80"></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="cardhead"><span>RECENT</span></div>
+      <ul id="history" class="history"><li class="muted">Verses you show will be listed here.</li></ul>
+    </div>
+  </aside>
+</main>
+
+<footer>
+  <span><kbd>Enter</kbd> go live</span>
+  <span><kbd>Esc</kbd> clear screen</span>
+  <span><kbd>&larr;</kbd> <kbd>&rarr;</kbd> previous / next verse</span>
+  <span><kbd>/</kbd> or just start typing to search</span>
+</footer>
+
+<script src="data/kjv.js"></script>
+<script src="js/parser.js"></script>
+<script src="js/obs.js"></script>
+<script src="js/voice.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
