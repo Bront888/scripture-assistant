@@ -9,7 +9,7 @@ Speech has two engines you can switch between: the **browser** engine (Chrome's 
 internet) and an **offline** engine (Vosk, runs inside the page, works with no internet and can
 listen to any audio input such as the mixer line-in).
 
-**Full install and connection guide: [docs/SETUP.md](docs/SETUP.md)**
+**Full install and connection guide: open `guide.html` on the site (the "Setup guide" link in the panel), or read [docs/SETUP.md](docs/SETUP.md).** Keep the two in step when you change one.
 
 ## How it fits together
 
