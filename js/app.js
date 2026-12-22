@@ -14,7 +14,7 @@
   var settings = {
     obs: Object.assign({ host: 'localhost', port: 4455, password: '' }, store.get('obs', {})),
     style: Object.assign({ layout: 'lower', theme: 'dark', scale: 100, bg: 80 }, store.get('style', {})),
-    voice: Object.assign({ auto: true, lang: 'en-US' }, store.get('voice', {})),
+    voice: Object.assign({ auto: true, lang: 'en-US', engine: 'browser', deviceId: '', grammar: false }, store.get('voice', {})),
     obsAuto: store.get('obsAuto', false)
   };
 
@@ -269,25 +269,37 @@
   });
 
   // ------------------------------------------------------------------- voice
-  var engine = null;
+  var engine = null;          // the active engine object
+  var engineKind = null;      // 'browser' | 'vosk'
   var micOn = false;
+  var level = 0;
 
   function setPill(id, cls, text) {
     var p = $(id); p.className = 'pill ' + cls; p.querySelector('b').textContent = text;
   }
 
+  function showMsg(id, text, cls) {
+    var m = $(id);
+    m.hidden = !text; m.className = 'msg' + (cls ? ' ' + cls : ''); m.textContent = text || '';
+  }
+
   function onVoiceState(state, detail) {
-    var msg = $('voiceMsg');
-    msg.hidden = true; msg.className = 'msg';
-    if (state === 'listening') { setPill('pillMic', 'ok', 'Listening'); }
+    showMsg('voiceMsg', '');
+    var prog = $('modelProgress');
+    if (state !== 'loading') { prog.hidden = true; showMsg('modelMsg', ''); }
+    if (state === 'listening') {
+      setPill('pillMic', 'ok', engineKind === 'vosk' ? 'Listening (offline)' : 'Listening');
+      if (detail) showMsg('voiceMsg', detail, '');
+    }
+    else if (state === 'loading') { setPill('pillMic', 'busy', 'Loading speech model\u2026'); showMsg('modelMsg', detail || 'Loading\u2026', ''); }
     else if (state === 'starting') { setPill('pillMic', 'busy', 'Mic starting\u2026'); }
     else if (state === 'idle') { setPill('pillMic', '', 'Mic off'); micOn = false; }
     else if (state === 'unsupported') {
       setPill('pillMic', 'bad', 'Not supported'); micOn = false;
-      msg.hidden = false; msg.className = 'msg err'; msg.textContent = 'This browser has no speech recognition. Open the panel in Google Chrome or Edge.';
+      showMsg('voiceMsg', 'This browser has no speech recognition. Open the panel in Google Chrome or Edge, or switch the engine to Offline.', 'err');
     } else if (state === 'error') {
       setPill('pillMic', 'bad', 'Mic problem');
-      msg.hidden = false; msg.className = 'msg err'; msg.textContent = detail || 'Speech error';
+      showMsg('voiceMsg', detail || 'Speech error', 'err');
       if (!engine || !engine.want) micOn = false;
     }
     $('btnMic').textContent = micOn ? 'Stop listening' : 'Start listening';
@@ -308,19 +320,107 @@
     setPreview(ref);
   }
 
-  $('btnMic').addEventListener('click', function () {
-    if (!engine) {
-      engine = new window.SAVoice.BrowserSpeech({ lang: settings.voice.lang, onTranscript: onTranscript, onState: onVoiceState });
+  function onModelProgress(got, total, source) {
+    var prog = $('modelProgress');
+    prog.hidden = false;
+    if (total > 0) {
+      prog.max = 100; prog.value = Math.round((got / total) * 100);
+      showMsg('modelMsg', 'Downloading the speech model from ' + source + ': ' + (got / 1048576).toFixed(0) + ' of ' + (total / 1048576).toFixed(0) + ' MB (first time only)', '');
+    } else {
+      prog.removeAttribute('value');
+      showMsg('modelMsg', 'Downloading the speech model from ' + source + ': ' + (got / 1048576).toFixed(0) + ' MB (first time only)', '');
     }
-    if (micOn) { engine.stop(); micOn = false; }
-    else { lastVoiceKey = ''; micOn = true; engine.start(); }
-    onVoiceState(micOn ? 'starting' : 'idle');
+  }
+
+  function onLevel(v) {
+    level = v;
+    $('meterBar').style.width = Math.round(v * 100) + '%';
+  }
+
+  function modelUrlsFromPage() {
+    var custom = new URLSearchParams(location.search).get('model');
+    var urls = window.SAVoice.DEFAULT_MODEL_URLS.slice();
+    return custom ? [custom].concat(urls) : urls;
+  }
+
+  function makeEngine(kind) {
+    if (kind === 'vosk') {
+      return new window.SAVoice.VoskEngine({
+        onTranscript: onTranscript, onState: onVoiceState, onProgress: onModelProgress, onLevel: onLevel,
+        deviceId: settings.voice.deviceId, grammar: settings.voice.grammar ? S.vocabulary() : null,
+        modelUrls: modelUrlsFromPage(),
+        modelTimeoutSec: parseInt(new URLSearchParams(location.search).get('modeltimeout') || '90', 10)
+      });
+    }
+    return new window.SAVoice.BrowserSpeech({ lang: settings.voice.lang, onTranscript: onTranscript, onState: onVoiceState });
+  }
+
+  function applyEngineUi() {
+    var vosk = settings.voice.engine === 'vosk';
+    $('voskOpts').hidden = !vosk;
+    $('lang').hidden = vosk;
+    $('browserNote').hidden = vosk;
+    if (vosk && !window.SAVoice.VoskEngine.supported()) {
+      showMsg('voiceMsg', 'The offline engine needs a recent Chrome or Edge on a secure page (https:// or localhost).', 'err');
+    } else if (!vosk) { showMsg('voiceMsg', ''); }
+  }
+
+  function fillDevices(list) {
+    var sel = $('device');
+    var keep = settings.voice.deviceId || '';
+    sel.textContent = '';
+    var def = document.createElement('option'); def.value = ''; def.textContent = 'Default input'; sel.appendChild(def);
+    list.forEach(function (d) {
+      var o = document.createElement('option'); o.value = d.id; o.textContent = d.label; sel.appendChild(o);
+    });
+    sel.value = keep;
+    if (sel.value !== keep) sel.value = '';
+  }
+  function refreshDevices(ask) {
+    return window.SAVoice.listInputs(!!ask).then(fillDevices).catch(function () { /* no devices API */ });
+  }
+
+  function stopEngine() {
+    if (engine && micOn) engine.stop();
+    micOn = false;
+    onLevel(0);
+  }
+
+  $('btnMic').addEventListener('click', function () {
+    if (micOn) { stopEngine(); onVoiceState('idle'); $('search').focus(); return; }
+    var kind = settings.voice.engine;
+    if (!engine || engineKind !== kind) { engine = makeEngine(kind); engineKind = kind; }
+    if (kind === 'vosk') { engine.setDevice(settings.voice.deviceId); engine.setGrammar(settings.voice.grammar ? S.vocabulary() : null); }
+    lastVoiceKey = '';
+    micOn = true;
+    engine.start();
+    if (kind === 'browser') onVoiceState('starting');
+    $('btnMic').textContent = 'Stop listening';
+    $('btnMic').classList.add('mic-on');
     $('search').focus();
+  });
+
+  $('engine').value = settings.voice.engine;
+  $('engine').addEventListener('change', function () {
+    stopEngine(); onVoiceState('idle');
+    settings.voice.engine = $('engine').value; store.set('voice', settings.voice); store.set('engineChosen', true);
+    applyEngineUi();
+    if (settings.voice.engine === 'vosk') refreshDevices(false);
+  });
+  $('device').addEventListener('change', function () {
+    settings.voice.deviceId = $('device').value; store.set('voice', settings.voice);
+    if (micOn && engineKind === 'vosk') { stopEngine(); $('btnMic').click(); }   // restart on the new input
+  });
+  $('btnDevices').addEventListener('click', function () { refreshDevices(true); });
+  $('grammar').checked = !!settings.voice.grammar;
+  $('grammar').addEventListener('change', function () {
+    settings.voice.grammar = $('grammar').checked; store.set('voice', settings.voice);
+    if (micOn && engineKind === 'vosk') { stopEngine(); $('btnMic').click(); }
   });
   $('lang').value = settings.voice.lang;
   $('lang').addEventListener('change', function () {
     settings.voice.lang = $('lang').value; store.set('voice', settings.voice);
-    if (engine) engine.setLang(settings.voice.lang);
+    if (engine && engineKind === 'browser') engine.setLang(settings.voice.lang);
   });
   $('auto').checked = settings.voice.auto;
   $('auto').addEventListener('change', function () { settings.voice.auto = $('auto').checked; store.set('voice', settings.voice); });
@@ -422,7 +522,14 @@
   // ------------------------------------------------------------------- start
   renderHistory();
   renderLive();
-  if (!window.SAVoice.BrowserSpeech.supported()) onVoiceState('unsupported');
+  if (!store.get('engineChosen', false) && navigator.onLine === false) settings.voice.engine = 'vosk';   // no internet: start on the offline engine
+  $('engine').value = settings.voice.engine;
+  applyEngineUi();
+  if (settings.voice.engine === 'vosk') refreshDevices(false);
+  else if (!window.SAVoice.BrowserSpeech.supported()) onVoiceState('unsupported');
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    navigator.serviceWorker.register('sw.js').catch(function () { /* offline caching is optional */ });
+  }
   if (settings.obsAuto) link.connectObs(settings.obs);
   $('search').focus();
 })();

@@ -46,6 +46,12 @@
   <aside class="right">
     <div class="card">
       <div class="cardhead"><span>VOICE</span></div>
+      <label>Engine
+        <select id="engine">
+          <option value="browser">Browser (needs internet)</option>
+          <option value="vosk">Offline (no internet needed)</option>
+        </select>
+      </label>
       <div class="row">
         <button id="btnMic" class="btn">Start listening</button>
         <select id="lang" title="Speech language">
@@ -57,11 +63,22 @@
           <option value="en-KE">English (Kenya)</option>
         </select>
       </div>
+
+      <div id="voskOpts" hidden>
+        <label class="stack">Audio input (choose the mixer line-in)
+          <span class="copyrow"><select id="device"><option value="">Default input</option></select><button id="btnDevices" class="btn small" title="Ask for microphone access and list the inputs">Refresh</button></span>
+        </label>
+        <div class="meter" title="Input level: it should move when the preacher speaks"><i id="meterBar"></i></div>
+        <label class="check"><input type="checkbox" id="grammar"> Listen for Bible words only (more accurate for verses, but the transcript shows [unk] for other words)</label>
+        <progress id="modelProgress" max="100" value="0" hidden></progress>
+        <div id="modelMsg" class="msg" hidden></div>
+      </div>
+
       <label class="check"><input type="checkbox" id="auto" checked> Fill the preview automatically when a verse is heard</label>
       <div id="heard" class="heard">&nbsp;</div>
       <div id="transcript" class="transcript">Transcript appears here.</div>
       <div id="voiceMsg" class="msg" hidden></div>
-      <p class="small-note">The browser engine listens to the Windows <b>default recording device</b>. Set the mixer's line-in as default in Windows Sound settings.</p>
+      <p id="browserNote" class="small-note">The browser engine listens to the Windows <b>default recording device</b>. Set the mixer's line-in as default in Windows Sound settings, or use the Offline engine, which lets you pick the input here.</p>
     </div>
 
     <div class="card">

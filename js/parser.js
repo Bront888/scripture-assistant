@@ -360,7 +360,23 @@
     return all.length ? all[all.length - 1] : null;
   }
 
-  const api = { parseReference, findInSpeech, scan, tokenize, buildLabel, bookNames: BOOK_NAMES, versesIn, chapterCountOf };
+  /**
+   * Every word the spoken-reference parser understands, plus a few common lead-in words.
+   * The offline speech engine can be restricted to this list, which makes it far more
+   * accurate on references (everything else is heard as "[unk]").
+   */
+  function vocabulary() {
+    const words = new Set();
+    BOOK_DEFS.forEach((d) => d[2].forEach((n) => n.split(' ').forEach((w) => words.add(w))));
+    ['first', 'second', 'third', 'hundred', 'and', 'a'].forEach((w) => words.add(w));
+    [ONES, TEENS, TENS].forEach((t) => Object.keys(t).forEach((w) => words.add(w)));
+    [KW_CHAPTER, KW_VERSE, KW_RANGE].forEach((s) => s.forEach((w) => { if (w.length > 2) words.add(w); }));
+    ['turn', 'open', 'to', 'the', 'book', 'of', 'in', 'your', 'bible', 'bibles', 'read', 'look', 'at', 'with', 'me',
+      'go', 'back', 'now', 'lets', 'let', 'us', 'from', 'into', 'colon'].forEach((w) => words.add(w));
+    return Array.from(words).sort();
+  }
+
+  const api = { parseReference, findInSpeech, scan, tokenize, buildLabel, vocabulary, bookNames: BOOK_NAMES, versesIn, chapterCountOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.Scripture = api;
 })(typeof window !== 'undefined' ? window : globalThis);
