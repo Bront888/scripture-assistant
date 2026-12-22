@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Setup guide - Scripture Assistant</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="css/panel.css">
+<style>
+  body { display: block; }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 22px 18px 60px; }
+  .wrap h2 { margin: 38px 0 6px; font-size: 22px; color: var(--gold); }
+  .wrap h3 { margin: 22px 0 6px; font-size: 16px; }
+  .wrap p, .wrap li { line-height: 1.6; color: #d5dbe8; }
+  .wrap ol, .wrap ul { padding-left: 22px; }
+  .wrap li { margin: 4px 0; }
+  .wrap a { color: var(--blue); }
+  .wrap code { font: 13px ui-monospace, Consolas, monospace; background: #0c0f14; border: 1px solid #2a303d; border-radius: 5px; padding: 1px 6px; color: #f0d9a0; }
+  .wrap pre { background: #0c0f14; border: 1px solid #2a303d; border-radius: 10px; padding: 12px 14px; overflow: auto; margin: 10px 0; }
+  .wrap pre code { background: none; border: 0; padding: 0; color: #cfe3ff; }
+  .lead { font-size: 17px; color: #e9edf4 !important; }
+  .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 4px; }
+  .toc a { text-decoration: none; background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 6px 13px; font-size: 13.5px; color: var(--text); }
+  .toc a:hover { border-color: var(--blue); }
+  .callout { background: #1a2030; border: 1px solid #36507f; border-left: 4px solid var(--blue); border-radius: 8px; padding: 10px 14px; margin: 14px 0; }
+  .callout.warn { border-color: #6b5a1f; border-left-color: #f1c232; background: #221e12; }
+  .callout p { margin: 4px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14.5px; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 11px; border-bottom: 1px solid var(--line); }
+  th { color: var(--dim); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+  td:first-child { white-space: nowrap; color: #ffd27a; }
+  td.wrapfirst:first-child { white-space: normal; }
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 4px 16px; margin: 12px 0; }
+  summary { cursor: pointer; padding: 10px 0; font-weight: 600; }
+  .back { text-decoration: none; font-size: 13px; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 6px 13px; }
+  .back:hover { border-color: var(--blue); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Scripture Assistant <span class="ver">Setup guide</span></h1>
+  <a class="back" href="index.html">&larr; Back to the panel</a>
+</header>
+
+<div class="wrap">
+  <p class="lead">How to get Scripture Assistant working on a church computer: connected to OBS, listening to the mixer, and still working when the internet is down.</p>
+
+  <nav class="toc">
+    <a href="#first">First time on a computer</a>
+    <a href="#mixer">Connecting the mixer</a>
+    <a href="#obs">Connecting to OBS</a>
+    <a href="#service">During the service</a>
+    <a href="#trouble">Troubleshooting</a>
+    <a href="#models">Other speech models</a>
+    <a href="#dev">For the developer</a>
+  </nav>
+
+  <h2 id="first">1. First time on each church computer</h2>
+  <p>This needs internet <b>once</b>, to download the offline speech model (about 40 MB). After that it works with no internet.</p>
+  <ol>
+    <li>Open <b>Google Chrome</b> (or Edge) and go to this website. Don't use a Private/Incognito window, because it forgets everything when it closes.</li>
+    <li>In the <b>Voice</b> card, set <b>Engine</b> to <b>Offline (no internet needed)</b>.</li>
+    <li>Press <b>Refresh</b> next to <i>Audio input</i>, allow the microphone, then choose the input the mixer is plugged into.</li>
+    <li>Press <b>Start listening</b>. The first time, a bar shows the model downloading. When the pill at the top turns green and says <b>Listening (offline)</b>, it is ready.</li>
+    <li><b>Test it with the internet off.</b> Turn off Wi-Fi, reload this page, press Start listening and say "John chapter three verse sixteen". The page should still open and the verse should appear in the preview.</li>
+  </ol>
+  <div class="callout warn">
+    <p><b>Don't clear the browser's site data</b> on the church computer. The page and the speech model are stored there, and clearing it means another download.</p>
+  </div>
+
+  <h2 id="mixer">2. Connecting the mixer</h2>
+  <p>The offline engine lets you pick the exact input, so the mixer does <b>not</b> have to be the Windows default microphone.</p>
+  <ol>
+    <li><b>Cable:</b> from a mixer output (aux send, matrix, record/tape out or a USB output) to the laptop's line-in or a USB audio adapter. If you can, send the <b>preacher's microphone on its own</b>. A feed with only the preacher is far more accurate than the full band-and-choir mix.</li>
+    <li><b>Windows:</b> Settings &rsaquo; System &rsaquo; Sound &rsaquo; Input. Select the input and speak. The bar should move.</li>
+    <li><b>In the panel:</b> choose the same input under <i>Audio input</i> and watch the level bar under it.
+      <ul>
+        <li>It should move when the preacher speaks and sit around the middle.</li>
+        <li>Always at the far right: the signal is too loud. Turn the mixer send down.</li>
+        <li>Barely moving: it is too quiet. Turn the send up, or raise the input level in Windows.</li>
+      </ul>
+    </li>
+    <li><b>Listen for Bible words only</b> makes the engine hear only book names, numbers and words like "chapter" and "verse". It may be more accurate for references, but the transcript then shows <code>[unk]</code> for everything else. It is new, so try it with and without and keep whichever gets the verses right more often.</li>
+  </ol>
+
+  <h2 id="obs">3. Connecting to OBS</h2>
+
+  <h3>Turn on OBS's WebSocket server (once)</h3>
+  <p>In OBS: <b>Tools &rsaquo; WebSocket Server Settings</b>. Tick <b>Enable WebSocket server</b>, leave the port at <b>4455</b>, tick <b>Enable Authentication</b> and set a password. (OBS 28 or newer has this built in.)</p>
+
+  <h3>Add the overlay to OBS (once)</h3>
+  <ol>
+    <li>In OBS, under <i>Sources</i> press <b>+ &rsaquo; Browser</b>.</li>
+    <li>Untick <i>Local file</i> and paste the <b>Overlay address</b> from the panel's <i>OBS Connection</i> card (use the Copy button). Set <b>Width 1920, Height 1080</b>.</li>
+    <li>Leave <i>Shutdown source when not visible</i> <b>unticked</b>, so the overlay stays connected.</li>
+    <li>Put the source above your camera in the scene.</li>
+  </ol>
+
+  <h3>Connect the panel</h3>
+  <p>In the <i>OBS Connection</i> card, type the password and press <b>Connect</b>. The pill at the top turns green and says <b>OBS connected</b>. Type <code>jn 3 16</code>, press <b>Enter</b>, and the verse appears in OBS. Press <b>Esc</b> to clear it. The panel remembers the connection and reconnects by itself next time.</p>
+
+  <div class="callout">
+    <p><b>If OBS is on a different computer from the panel:</b> Chrome blocks an <code>https://</code> page from talking to a plain <code>ws://</code> address on another computer. The easy fix is to run the panel on the <b>same computer as OBS</b>.</p>
+  </div>
+
+  <h2 id="service">4. During the service</h2>
+  <table>
+    <tr><th>Key</th><th>What it does</th></tr>
+    <tr><td>Enter</td><td>Send the preview on screen</td></tr>
+    <tr><td>Esc</td><td>Clear the screen</td></tr>
+    <tr><td>Left / Right</td><td>Previous / next verse in the preview</td></tr>
+    <tr><td>/ or just start typing</td><td>Jump to the search box</td></tr>
+  </table>
+  <p>The preview fills in by itself when a verse is heard. <b>Nothing goes on screen until you press Enter.</b> You can also type a reference ("jn 3 16", "1 cor 13:4-7", "ps 23") or words from a verse ("jesus wept").</p>
+
+  <h2 id="trouble">5. Troubleshooting</h2>
+  <table>
+    <tr><th>What you see</th><th>What to do</th></tr>
+    <tr><td class="wrapfirst">Could not load the offline speech model</td><td>The model file is not on the site yet. Connect to the internet for the first start, or ask the developer to add it (see "For the developer").</td></tr>
+    <tr><td class="wrapfirst">Microphone blocked</td><td>Click the padlock in Chrome's address bar, allow the microphone, then press Start listening again.</td></tr>
+    <tr><td class="wrapfirst">The level bar never moves</td><td>Wrong input chosen. Press Refresh and pick the mixer input, and check the cable and the mixer send.</td></tr>
+    <tr><td class="wrapfirst">It hears words but misses the verse</td><td>Compare what was said with the <i>Transcript</i> box. Try the Bible-words option, move the send closer to the preacher's mic, or type the reference as a backup.</td></tr>
+    <tr><td class="wrapfirst">First start is slow</td><td>The model downloads and unpacks once. After that it starts in a few seconds.</td></tr>
+    <tr><td class="wrapfirst">OBS: cannot reach OBS</td><td>OBS is not running, the WebSocket server is off, or the port is wrong.</td></tr>
+    <tr><td class="wrapfirst">OBS: wrong password</td><td>Re-enter the password from OBS's WebSocket Server Settings.</td></tr>
+    <tr><td class="wrapfirst">Overlay does not update in OBS</td><td>In OBS, right-click the browser source and choose Refresh. Check the panel shows <b>OBS connected</b>.</td></tr>
+    <tr><td class="wrapfirst">Panel looks old after an update</td><td>Reload the page twice. The saved copy is refreshed on the second load.</td></tr>
+  </table>
+
+  <h2 id="models">6. Trying a different speech model</h2>
+  <p>Different models suit different accents. To try another Vosk browser model (a <code>.tar.gz</code>) without changing any code, add its address to this site's address:</p>
+  <pre><code>https://your-site.vercel.app/?model=https://example.com/some-model.tar.gz</code></pre>
+  <p>That address is tried first and the built-in model is the fallback. The address has to allow cross-origin downloads. Smaller models are faster but less accurate; larger ones are slower to load. If you add <code>&amp;modeltimeout=300</code>, a slow computer gets 300 seconds to load the model instead of 90.</p>
+
+  <h2 id="dev">7. For the developer</h2>
+  <details>
+    <summary>Adding the offline model to the site (one time)</summary>
+    <p>On your own computer, inside the project folder:</p>
+    <pre><code>git checkout main &amp;&amp; git pull
+bash scripts/get-model.sh
+git add models/vosk-model-small-en-us-0.15.tar.gz
+git commit -m "Add offline speech model"
+git push</code></pre>
+    <p>The script saves <code>models/vosk-model-small-en-us-0.15.tar.gz</code> (about 40 MB), checks that it is a real model, and tries a second source if the first fails. GitHub accepts files up to 100 MB. Vercel redeploys on every push.</p>
+    <p>Until that file is in the site, the first start tries a public copy of the model instead, so it still works with internet.</p>
+  </details>
+  <details>
+    <summary>Running locally instead of Vercel</summary>
+    <pre><code>git clone https://github.com/Bront888/scripture-assistant
+cd scripture-assistant
+python3 -m http.server 8000        # Windows: py -m http.server 8000</code></pre>
+    <p>Open <b>http://localhost:8000</b> in Chrome (not the IP address: only <code>localhost</code> counts as secure for the microphone). Use <code>http://localhost:8000/overlay.html</code> as the OBS Browser Source address.</p>
+  </details>
+  <details>
+    <summary>Why https matters</summary>
+    <p>Chrome only allows microphone access (and offline speech) on <code>https://</code> pages and on <code>localhost</code>. A Vercel address is https, so nothing has to be installed on the church computers.</p>
+  </details>
+  <details>
+    <summary>Updating</summary>
+    <p>Push changes to GitHub and Vercel redeploys. A church computer picks up the new version the next time it opens the site with internet. With no internet it keeps using the saved copy.</p>
+  </details>
+</div>
+</body>
+</html>

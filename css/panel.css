@@ -12,6 +12,8 @@ h1 { margin: 0; font-size: 18px; letter-spacing: .02em; }
 .ver { font-size: 11px; color: var(--gold); border: 1px solid var(--gold); border-radius: 4px; padding: 1px 6px; margin-left: 6px; vertical-align: 2px; }
 .pills { display: flex; gap: 10px; }
 .pill { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; padding: 5px 11px; border: 1px solid var(--line); border-radius: 99px; background: var(--card); }
+.pill.linkpill { color: var(--text); text-decoration: none; }
+.pill.linkpill:hover { border-color: var(--blue); }
 .pill i { width: 9px; height: 9px; border-radius: 50%; background: #5b6376; }
 .pill.ok i { background: #2ee27a; box-shadow: 0 0 8px #2ee27a; }
 .pill.busy i { background: #f1c232; }

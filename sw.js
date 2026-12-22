@@ -3,9 +3,9 @@
  * Pages and scripts use "network first, cache if the network is down or slow", so a new
  * deploy shows up straight away. The speech model is cached by the page itself (js/voice.js).
  */
-const CACHE = 'sa-shell-v2';
+const CACHE = 'sa-shell-v3';
 const SHELL = [
-  './', 'index.html', 'overlay.html', 'css/panel.css',
+  './', 'index.html', 'overlay.html', 'guide.html', 'css/panel.css',
   'js/parser.js', 'js/obs.js', 'js/voice.js', 'js/app.js',
   'data/kjv.js', 'vendor/vosk.js',
 ];
